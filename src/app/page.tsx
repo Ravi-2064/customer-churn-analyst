@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Sidebar from "@/components/sidebar";
 import Header from "@/components/header";
 import KPICard from "@/components/kpi-card";
@@ -14,6 +16,7 @@ import {
   ArrowDownRight
 } from "lucide-react";
 import { churnMetrics, customers } from "@/data/customers";
+import { useAuth } from "@/contexts/auth-context";
 import {
   BarChart,
   Bar,
@@ -61,7 +64,20 @@ const riskDistribution = [
 ];
 
 export default function Dashboard() {
+  const { isAuthenticated } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push("/login");
+    }
+  }, [isAuthenticated, router]);
+
   const atRiskCustomers = customers.filter(c => c.status === "At Risk").slice(0, 5);
+
+  if (!isAuthenticated) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">

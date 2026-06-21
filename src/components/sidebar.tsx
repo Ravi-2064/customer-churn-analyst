@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { 
   LayoutDashboard, 
   Users, 
@@ -8,14 +9,18 @@ import {
   BarChart3, 
   Settings,
   Menu,
-  X
+  X,
+  Upload,
+  LogOut
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/contexts/auth-context";
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
   { name: "Customers", href: "/customers", icon: Users },
   { name: "Churn Analysis", href: "/churn-analysis", icon: TrendingDown },
+  { name: "Upload Data", href: "/upload", icon: Upload },
   { name: "Reports", href: "/reports", icon: BarChart3 },
   { name: "Settings", href: "/settings", icon: Settings },
 ];
@@ -23,10 +28,17 @@ const navigation = [
 export default function Sidebar() {
   const [isOpen, setIsOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const { user, logout, isAuthenticated } = useAuth();
+  const router = useRouter();
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
+
+  const handleLogout = () => {
+    logout();
+    router.push("/login");
+  };
 
   return (
     <>
@@ -71,7 +83,22 @@ export default function Sidebar() {
         </nav>
 
         <div className="absolute bottom-6 left-6 right-6">
-          <div className="bg-blue-800/50 rounded-lg p-4">
+          {isAuthenticated && user && (
+            <div className="bg-blue-800/50 rounded-lg p-4 mb-3">
+              <p className="text-sm font-medium text-white">{user.name}</p>
+              <p className="text-xs text-blue-200">{user.email}</p>
+            </div>
+          )}
+          {isAuthenticated && (
+            <button
+              onClick={handleLogout}
+              className="w-full flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-white"
+            >
+              <LogOut className="h-4 w-4" />
+              <span>Logout</span>
+            </button>
+          )}
+          <div className="bg-blue-800/50 rounded-lg p-4 mt-3">
             <p className="text-sm text-blue-200">Need help?</p>
             <p className="text-xs text-blue-300 mt-1">Contact support</p>
           </div>

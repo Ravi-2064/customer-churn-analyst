@@ -1,11 +1,14 @@
 "use client";
 
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Sidebar from "@/components/sidebar";
 import Header from "@/components/header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { customers } from "@/data/customers";
+import { useAuth } from "@/contexts/auth-context";
 import {
   BarChart,
   Bar,
@@ -45,8 +48,21 @@ const churnPredictions = [
 ];
 
 export default function ChurnAnalysisPage() {
+  const { isAuthenticated } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push("/login");
+    }
+  }, [isAuthenticated, router]);
+
   const highRiskCustomers = customers.filter(c => c.riskScore > 60);
   const avgRiskScore = Math.round(customers.reduce((acc, c) => acc + c.riskScore, 0) / customers.length);
+
+  if (!isAuthenticated) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
